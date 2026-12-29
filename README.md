@@ -57,3 +57,12 @@ Proyek telah melalui pemeriksaan akhir Git dan arsitektur aplikasi.
 - Alur arsitektur: Screen/Widget -> Provider -> Repository -> Service/Data Source
 - Status repository diperiksa menggunakan `git status`.
 - Riwayat perubahan dapat ditinjau menggunakan `git log`.
+
+## Tahap 1 - REST Endpoint & JSON
+- **Endpoint:** `https://jsonplaceholder.typicode.com/posts` (API dummy/latihan; operasi write hanya disimulasikan dan tidak persisten)
+- **HTTP Method:** `GET`
+- **Status Code:** `200 OK`
+- **Resource:** `posts`
+- **Contoh Field JSON:** `userId`, `id`, `title`, `body`
+
+Catatan: Pada pengembangan aplikasi Course Data Manager (Tahap 3 ke atas), struktur data akan dipetakan ke model `Course` (`id`, `code`, `title`, `credits`, `status`).
