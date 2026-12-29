@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'providers/course_provider.dart';
@@ -9,7 +12,26 @@ import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
 import 'services/course_service.dart';
 
+// Tahap 2: Endpoint latihan (sementara, akan dipindahkan ke service pada Tahap 4)
+const String apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+
+Future<List<dynamic>> fetchCourses() async {
+  final response = await http.get(Uri.parse(apiUrl));
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body) as List<dynamic>;
+    debugPrint('Tahap 2 - Berhasil memuat ${data.length} item dari API');
+    return data;
+  }
+  throw Exception('HTTP ${response.statusCode}');
+}
+
 void main() {
+  // Uji sementara HTTP GET dari Tahap 2
+  fetchCourses().catchError((error) {
+    debugPrint('Tahap 2 - Error: $error');
+    return <dynamic>[];
+  });
+
   runApp(
     ChangeNotifierProvider(
       create: (_) =>
