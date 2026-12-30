@@ -1,41 +1,29 @@
-import 'dart:convert';
+// Nama: Made Dwi Sulaksana
+// NIM : 2415051047
 
-import 'package:material_ui/material_ui.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
+import 'services/course_api_service.dart';
+import 'screens/home_page.dart';
 import 'screens/courses_page.dart';
 import 'screens/favorites_page.dart';
-import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
-import 'services/course_service.dart';
-
-// Tahap 2: Endpoint latihan (sementara, akan dipindahkan ke service pada Tahap 4)
-const String apiUrl = 'https://jsonplaceholder.typicode.com/posts';
-
-Future<List<dynamic>> fetchCourses() async {
-  final response = await http.get(Uri.parse(apiUrl));
-  if (response.statusCode == 200) {
-    final data = jsonDecode(response.body) as List<dynamic>;
-    debugPrint('Tahap 2 - Berhasil memuat ${data.length} item dari API');
-    return data;
-  }
-  throw Exception('HTTP ${response.statusCode}');
-}
 
 void main() {
-  // Uji sementara HTTP GET dari Tahap 2
-  fetchCourses().catchError((error) {
-    debugPrint('Tahap 2 - Error: $error');
-    return <dynamic>[];
-  });
-
   runApp(
-    ChangeNotifierProvider(
-      create: (_) =>
-          CourseProvider(CourseRepository(CourseService()))..loadCourses(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => CourseProvider(
+            CourseRepository(
+              CourseApiService('https://jsonplaceholder.typicode.com'),
+            ),
+          )..loadCourses(),
+        ),
+      ],
       child: const CourseExplorerApp(),
     ),
   );
@@ -47,111 +35,69 @@ class CourseExplorerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Course Explorer',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const ResponsiveShell(),
+      home: const MainNavigationPage(),
     );
   }
 }
 
-class ResponsiveShell extends StatefulWidget {
-  const ResponsiveShell({super.key});
+class MainNavigationPage extends StatefulWidget {
+  const MainNavigationPage({super.key});
 
   @override
-  State<ResponsiveShell> createState() => _ResponsiveShellState();
+  State<MainNavigationPage> createState() => _MainNavigationPageState();
 }
 
-class _ResponsiveShellState extends State<ResponsiveShell> {
-  int selectedIndex = 0;
+class _MainNavigationPageState extends State<MainNavigationPage> {
+  int _selectedIndex = 0;
+
+  late final List<Widget> _pages = [
+    HomePage(onExplore: () => setState(() => _selectedIndex = 1)),
+    const CoursesPage(),
+    const FavoritesPage(),
+    const ProfilePage(),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      HomePage(onExplore: () => setState(() => selectedIndex = 1)),
-      const CoursesPage(),
-      const FavoritesPage(),
-      const ProfilePage(),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 840;
-
-        return Scaffold(
-          appBar: AppBar(title: const Text('Course Explorer')),
-          body: Row(
-            children: [
-              if (isWide)
-                NavigationRail(
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (index) {
-                    setState(() => selectedIndex = index);
-                  },
-                  labelType: NavigationRailLabelType.all,
-                  destinations: const [
-                    NavigationRailDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home),
-                      label: Text('Home'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book),
-                      label: Text('Courses'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.favorite_border),
-                      selectedIcon: Icon(Icons.favorite),
-                      label: Text('Favorites'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.person_outline),
-                      selectedIcon: Icon(Icons.person),
-                      label: Text('Profile'),
-                    ),
-                  ],
-                ),
-              Expanded(
-                child: IndexedStack(index: selectedIndex, children: pages),
-              ),
-            ],
+    return Scaffold(
+      appBar: AppBar(title: const Text('Course Explorer')),
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
           ),
-          bottomNavigationBar: isWide
-              ? null
-              : NavigationBar(
-                  selectedIndex: selectedIndex,
-                  onDestinationSelected: (index) {
-                    setState(() => selectedIndex = index);
-                  },
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home),
-                      label: 'Home',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book),
-                      label: 'Courses',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.favorite_border),
-                      selectedIcon: Icon(Icons.favorite),
-                      label: 'Favorites',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.person_outline),
-                      selectedIcon: Icon(Icons.person),
-                      label: 'Profile',
-                    ),
-                  ],
-                ),
-        );
-      },
+          NavigationDestination(
+            icon: Icon(Icons.book_outlined),
+            selectedIcon: Icon(Icons.book),
+            label: 'Courses',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_outline),
+            selectedIcon: Icon(Icons.favorite),
+            label: 'Favorites',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
     );
   }
 }
