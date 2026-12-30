@@ -1,8 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+// Nama: Made Dwi Sulaksana
+// NIM : 2415051047
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/course.dart';
 import '../providers/course_provider.dart';
+import 'edit_course_page.dart';
 
 class DetailPage extends StatelessWidget {
   final Course course;
@@ -15,7 +19,23 @@ class DetailPage extends StatelessWidget {
     final isFavorite = provider.isFavorite(course.code);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Course')),
+      appBar: AppBar(
+        title: const Text('Detail Course'),
+        actions: [
+          IconButton(
+            tooltip: 'Edit course',
+            icon: const Icon(Icons.edit),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => EditCoursePage(course: course),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

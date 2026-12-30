@@ -67,4 +67,24 @@ class CourseProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<bool> updateCourse(int id, Course course) async {
+    if (isSaving) return false;
+
+    isSaving = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      await _repository.updateCourse(id, course);
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = e.toString();
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
 }
