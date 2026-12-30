@@ -1,8 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+// Nama: Made Dwi Sulaksana
+// NIM : 2415051047
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
+import '../widgets/error_view.dart';
 import 'detail_page.dart';
 
 class CoursesPage extends StatelessWidget {
@@ -17,61 +21,30 @@ class CoursesPage extends StatelessWidget {
     }
 
     if (provider.error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.red),
-              const SizedBox(height: 12),
-              const Text(
-                'Terjadi kesalahan saat memuat course.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(provider.error!, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () {
-                  context.read<CourseProvider>().loadCourses();
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Coba Lagi'),
-              ),
-            ],
-          ),
-        ),
-      );
+      return ErrorView(message: provider.error!, onRetry: provider.loadCourses);
     }
 
     if (provider.courses.isEmpty) {
-      return const Center(child: Text('Belum ada data course.'));
+      return const Center(child: Text('Data course belum tersedia'));
     }
 
-    return ListView(
+    return ListView.builder(
       padding: const EdgeInsets.all(16),
-      children: [
-        Text('Daftar Course', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        const Text('Data dikelola oleh CourseProvider.'),
-        const SizedBox(height: 12),
-        ...provider.courses.map(
-          (course) => CourseCard(
-            course: course,
-            isFavorite: provider.isFavorite(course.code),
-            onFavoriteChanged: () {
-              context.read<CourseProvider>().toggleFavorite(course.code);
-            },
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => DetailPage(course: course)),
-              );
-            },
-          ),
-        ),
-      ],
+      itemCount: provider.courses.length,
+      itemBuilder: (context, index) {
+        final course = provider.courses[index];
+        return CourseCard(
+          course: course,
+          isFavorite: provider.isFavorite(course.code),
+          onFavoriteChanged: () => provider.toggleFavorite(course.code),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => DetailPage(course: course)),
+            );
+          },
+        );
+      },
     );
   }
 }
