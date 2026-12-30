@@ -1,36 +1,31 @@
 // Nama: Made Dwi Sulaksana
-// NIM: 2415051047
+// NIM : 2415051047
 
 class Course {
-  final int? id;
   final String code;
   final String title;
   final int credits;
   final String status;
 
   const Course({
-    this.id,
     required this.code,
     required this.title,
     required this.credits,
-    this.status = 'planned',
+    required this.status,
   });
 
   factory Course.fromJson(Map<String, dynamic> json) {
-    final id = json['id'] as int?;
     return Course(
-      id: id,
-      code: (json['code'] as String?) ?? 'CRS-${id ?? 0}',
-      title: (json['title'] as String?) ?? 'Untitled Course',
-      credits: (json['credits'] as int?) ?? 3,
-      status: (json['status'] as String?) ?? 'planned',
+      code: (json['code'] ?? 'PTI${json['id'] ?? 100}').toString(),
+      title: (json['title'] ?? '').toString(),
+      credits: json['credits'] is int
+          ? json['credits'] as int
+          : int.tryParse(json['credits']?.toString() ?? '') ?? 3,
+      status: (json['status'] ?? 'active').toString(),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'code': code,
-    'title': title,
-    'credits': credits,
-    'status': status,
-  };
+  Map<String, dynamic> toJson() {
+    return {'code': code, 'title': title, 'credits': credits, 'status': status};
+  }
 }

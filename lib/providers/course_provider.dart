@@ -1,26 +1,39 @@
+// Nama: Made Dwi Sulaksana
+// NIM : 2415051047
+
 import 'package:flutter/foundation.dart';
 
 import '../models/course.dart';
 import '../repositories/course_repository.dart';
 
 class CourseProvider extends ChangeNotifier {
-  final CourseRepository repository;
+  CourseProvider(this._repository) {
+    loadCourses();
+  }
 
-  CourseProvider(this.repository);
+  final CourseRepository _repository;
 
   List<Course> courses = [];
+  final Set<String> _favoriteCodes = {};
   bool isLoading = false;
+  bool isSaving = false;
   String? error;
 
-  final Set<String> favorites = <String>{};
+  int get favoriteCount => _favoriteCodes.length;
 
-  int get favoriteCount => favorites.length;
+  bool isFavorite(String code) => _favoriteCodes.contains(code);
 
-  bool isFavorite(String code) => favorites.contains(code);
-
-  List<Course> get favoriteCourses {
-    return courses.where((course) => favorites.contains(course.code)).toList();
+  void toggleFavorite(String code) {
+    if (_favoriteCodes.contains(code)) {
+      _favoriteCodes.remove(code);
+    } else {
+      _favoriteCodes.add(code);
+    }
+    notifyListeners();
   }
+
+  List<Course> get favoriteCourses =>
+      courses.where((course) => _favoriteCodes.contains(course.code)).toList();
 
   Future<void> loadCourses() async {
     isLoading = true;
@@ -28,7 +41,7 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      courses = await repository.getCourses();
+      courses = await _repository.getCourses();
     } catch (e) {
       error = e.toString();
     } finally {
@@ -37,13 +50,21 @@ class CourseProvider extends ChangeNotifier {
     }
   }
 
-  void toggleFavorite(String code) {
-    if (favorites.contains(code)) {
-      favorites.remove(code);
-    } else {
-      favorites.add(code);
-    }
-
+  Future<bool> createCourse(Course course) async {
+    isSaving = true;
+    error = null;
     notifyListeners();
+
+    try {
+      await _repository.createCourse(course);
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = e.toString();
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 }

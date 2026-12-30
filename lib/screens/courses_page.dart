@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
 import '../widgets/error_view.dart';
+import 'add_course_page.dart';
 import 'detail_page.dart';
 
 class CoursesPage extends StatelessWidget {
@@ -28,23 +29,34 @@ class CoursesPage extends StatelessWidget {
       return const Center(child: Text('Data course belum tersedia'));
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: provider.courses.length,
-      itemBuilder: (context, index) {
-        final course = provider.courses[index];
-        return CourseCard(
-          course: course,
-          isFavorite: provider.isFavorite(course.code),
-          onFavoriteChanged: () => provider.toggleFavorite(course.code),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => DetailPage(course: course)),
-            );
-          },
-        );
-      },
+    return Scaffold(
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: provider.courses.length,
+        itemBuilder: (context, index) {
+          final course = provider.courses[index];
+          return CourseCard(
+            course: course,
+            isFavorite: provider.isFavorite(course.code),
+            onFavoriteChanged: () => provider.toggleFavorite(course.code),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => DetailPage(course: course)),
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AddCoursePage()),
+          );
+        },
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
