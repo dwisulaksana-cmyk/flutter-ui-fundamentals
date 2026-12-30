@@ -25,29 +25,30 @@ class CoursesPage extends StatelessWidget {
       return ErrorView(message: provider.error!, onRetry: provider.loadCourses);
     }
 
-    if (provider.courses.isEmpty) {
-      return const Center(child: Text('Data course belum tersedia'));
-    }
-
     return Scaffold(
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: provider.courses.length,
-        itemBuilder: (context, index) {
-          final course = provider.courses[index];
-          return CourseCard(
-            course: course,
-            isFavorite: provider.isFavorite(course.code),
-            onFavoriteChanged: () => provider.toggleFavorite(course.code),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => DetailPage(course: course)),
-              );
-            },
-          );
-        },
-      ),
+      body: provider.courses.isEmpty
+          ? const Center(child: Text('Data course belum tersedia'))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: provider.courses.length,
+              itemBuilder: (context, index) {
+                final course = provider.courses[index];
+                return CourseCard(
+                  course: course,
+                  isFavorite: provider.isFavorite(course.code),
+                  onFavoriteChanged: () =>
+                      provider.toggleFavorite(course.code),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DetailPage(course: course),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(

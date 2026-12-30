@@ -39,7 +39,10 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      courses = await _repository.getCourses();
+      final loadedCourses = await _repository.getCourses();
+      final loadedCodes = loadedCourses.map((course) => course.code).toSet();
+      _favoriteCodes.removeWhere((code) => !loadedCodes.contains(code));
+      courses = loadedCourses;
     } catch (e) {
       error = e.toString();
     } finally {
@@ -49,6 +52,8 @@ class CourseProvider extends ChangeNotifier {
   }
 
   Future<bool> createCourse(Course course) async {
+    if (isSaving) return false;
+
     isSaving = true;
     error = null;
     notifyListeners();
@@ -87,6 +92,8 @@ class CourseProvider extends ChangeNotifier {
   }
 
   Future<bool> deleteCourse(int id, String code) async {
+    if (isSaving) return false;
+
     isSaving = true;
     error = null;
     notifyListeners();
