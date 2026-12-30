@@ -1,20 +1,25 @@
+// Nama: Made Dwi Sulaksana
+// NIM: 2415051047
+
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 import '../models/course.dart';
 
 class CourseService {
+  static const String _apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+
   Future<List<Course>> loadCourses() async {
-    final jsonString = await rootBundle.loadString(
-      'assets/data/student_data.json',
-    );
+    final response = await http.get(Uri.parse(_apiUrl));
 
-    final data = jsonDecode(jsonString) as Map<String, dynamic>;
-    final list = data['courses'] as List<dynamic>;
+    if (response.statusCode == 200) {
+      final list = jsonDecode(response.body) as List<dynamic>;
+      return list
+          .map((item) => Course.fromJson(item as Map<String, dynamic>))
+          .toList();
+    }
 
-    return list
-        .map((item) => Course.fromJson(item as Map<String, dynamic>))
-        .toList();
+    throw Exception('HTTP ${response.statusCode}');
   }
 }
