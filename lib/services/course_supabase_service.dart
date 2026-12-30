@@ -2,6 +2,7 @@
 // NIM: 2415051047
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/course.dart';
 import 'course_data_source.dart';
 
@@ -10,20 +11,25 @@ class CourseSupabaseService implements CourseDataSource {
 
   @override
   Future<List<Course>> getCourses() async {
-    final data = await supabase
-        .from('courses')
-        .select()
-        .order('id');
+    final data = await supabase.from('courses').select().order('id');
 
     return (data as List)
         .map((e) => Course.fromJson(e as Map<String, dynamic>))
         .toList();
   }
 
-  // Sementara, agar kelas tetap dapat dikompilasi:
   @override
-  Future<Course> createCourse(Course course) => throw UnimplementedError();
+  Future<Course> createCourse(Course course) async {
+    final row = await supabase
+        .from('courses')
+        .insert(course.toJson())
+        .select()
+        .single();
 
+    return Course.fromJson(row);
+  }
+
+  // Sementara, agar kelas tetap dapat dikompilasi:
   @override
   Future<void> updateCourse(int id, Course course) =>
       throw UnimplementedError();
