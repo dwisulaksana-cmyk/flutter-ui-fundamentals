@@ -13,15 +13,14 @@ import 'screens/favorites_page.dart';
 import 'screens/profile_page.dart';
 
 void main() {
+  const apiBaseUrl = 'https://jsonplaceholder.typicode.com';
+  final repository = CourseRepository(CourseApiService(apiBaseUrl));
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => CourseProvider(
-            CourseRepository(
-              CourseApiService('https://jsonplaceholder.typicode.com'),
-            ),
-          )..loadCourses(),
+          create: (_) => CourseProvider(repository)..loadCourses(),
         ),
       ],
       child: const CourseExplorerApp(),

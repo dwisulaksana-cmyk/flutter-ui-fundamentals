@@ -2,26 +2,26 @@
 // NIM : 2415051047
 
 import '../models/course.dart';
-import '../services/course_api_service.dart';
+import '../services/course_data_source.dart';
 
 class CourseRepository {
-  CourseRepository(this._apiService);
+  CourseRepository(this.dataSource);
 
-  final CourseApiService _apiService;
+  final CourseDataSource dataSource;
 
   Future<List<Course>> getCourses() {
-    return _apiService.getCourses();
+    return dataSource.getCourses();
   }
 
   Future<Course> createCourse(Course course) {
-    return _apiService.createCourse(course);
+    return dataSource.createCourse(course);
   }
 
   Future<void> updateCourse(int id, Course course) {
-    return _apiService.updateCourse(id, course);
+    return dataSource.updateCourse(id, course);
   }
 
   Future<void> deleteCourse(int id) {
-    return _apiService.deleteCourse(id);
+    return dataSource.deleteCourse(id);
   }
 }

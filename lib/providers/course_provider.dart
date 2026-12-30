@@ -7,9 +7,7 @@ import '../models/course.dart';
 import '../repositories/course_repository.dart';
 
 class CourseProvider extends ChangeNotifier {
-  CourseProvider(this._repository) {
-    loadCourses();
-  }
+  CourseProvider(this._repository);
 
   final CourseRepository _repository;
 
