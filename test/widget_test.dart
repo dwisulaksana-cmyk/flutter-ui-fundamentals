@@ -2,18 +2,40 @@
 // NIM: 2415051047
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:flutter_ui_fundamentals/app_keys.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
 import 'package:flutter_ui_fundamentals/pages/login_page.dart';
 import 'package:flutter_ui_fundamentals/pages/register_page.dart';
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/shared_preferences'),
+          (methodCall) async {
+            if (methodCall.method == 'getAll') return <String, Object>{};
+            return null;
+          },
+        );
+
+    await Supabase.initialize(
+      url: 'https://test.supabase.co',
+      anonKey: 'test-anon-key',
+    );
+  });
+
   testWidgets('KosFinder opens at login and links to registration', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const KosFinderApp());
 
+    expect(navigatorKey.currentState, isNotNull);
+    expect(messengerKey.currentState, isNotNull);
     expect(find.text('Login KosFinder'), findsOneWidget);
     expect(find.byType(LoginPage), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
