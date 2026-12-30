@@ -34,6 +34,59 @@ class DetailPage extends StatelessWidget {
               );
             },
           ),
+          IconButton(
+            tooltip: 'Hapus course',
+            icon: const Icon(Icons.delete),
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Hapus Course'),
+                  content: Text(
+                    'Apakah Anda yakin ingin menghapus ${course.code}?',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: const Text('Batal'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: const Text('Hapus'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (!context.mounted) return;
+              if (confirmed != true) return;
+
+              final id = course.id ?? 1;
+              final success = await context.read<CourseProvider>().deleteCourse(
+                id,
+                course.code,
+              );
+
+              if (!context.mounted) return;
+
+              if (success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Course berhasil dihapus')),
+                );
+                Navigator.pop(context);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      context.read<CourseProvider>().error ??
+                          'Gagal menghapus course',
+                    ),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+          ),
         ],
       ),
       body: ListView(
