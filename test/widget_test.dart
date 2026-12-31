@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_ui_fundamentals/app_keys.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
 import 'package:flutter_ui_fundamentals/pages/login_page.dart';
+import 'package:flutter_ui_fundamentals/pages/kos_list_page.dart';
 import 'package:flutter_ui_fundamentals/pages/register_page.dart';
 import 'package:flutter_ui_fundamentals/widgets/role_guard.dart';
 
@@ -95,5 +96,25 @@ void main() {
 
     expect(find.text('Owner tools'), findsNothing);
     expect(find.text('Admin tools'), findsOneWidget);
+  });
+
+  testWidgets('Kos dialog releases its controllers after saving', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: KosListPage(role: 'owner')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tambah Kos'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Kos Test');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Alamat Test');
+    await tester.enterText(find.byType(TextFormField).at(2), '1000000');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }

@@ -7,6 +7,7 @@ import '../app_keys.dart';
 import '../services/auth_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/role_guard.dart';
+import 'kos_list_page.dart';
 import 'login_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -113,11 +114,22 @@ class _HomePageState extends State<HomePage> {
           body: ListView(
             children: [
               ListTile(
-                title: Text(profile.name.isEmpty ? profile.email : profile.name),
+                title: Text(
+                  profile.name.isEmpty ? profile.email : profile.name,
+                ),
                 subtitle: Text('${profile.email} • ${profile.role}'),
               ),
               const Divider(),
-              const ListTile(title: Text('Daftar Kos')),
+              ListTile(
+                title: const Text('Daftar Kos'),
+                onTap: () {
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => KosListPage(role: profile.role),
+                    ),
+                  );
+                },
+              ),
               RoleGuard(
                 role: profile.role,
                 allowed: const ['owner', 'admin'],
