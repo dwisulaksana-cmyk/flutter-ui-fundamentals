@@ -50,17 +50,19 @@ void main() {
 
     expect(find.byType(RegisterPage), findsOneWidget);
     expect(find.text('Register KosFinder'), findsOneWidget);
-    expect(find.byType(TextFormField), findsNWidgets(3));
+    expect(find.byType(TextFormField), findsNWidgets(4));
 
     await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
+    expect(find.text('Nama wajib diisi'), findsOneWidget);
     expect(find.text('Email wajib diisi'), findsOneWidget);
     expect(find.text('Password wajib diisi'), findsOneWidget);
     expect(find.text('Konfirmasi password wajib diisi'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).at(0), 'invalid-email');
-    await tester.enterText(find.byType(TextFormField).at(1), '12345');
-    await tester.enterText(find.byType(TextFormField).at(2), 'not-matching');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Made Dwi');
+    await tester.enterText(find.byType(TextFormField).at(1), 'invalid-email');
+    await tester.enterText(find.byType(TextFormField).at(2), '12345');
+    await tester.enterText(find.byType(TextFormField).at(3), 'not-matching');
     await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
     expect(find.text('Email harus mengandung @'), findsOneWidget);

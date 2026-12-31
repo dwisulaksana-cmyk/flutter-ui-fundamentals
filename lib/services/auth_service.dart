@@ -16,8 +16,17 @@ class AuthService {
 
   bool get isLoggedIn => currentUser != null;
 
-  Future<AuthResponse> register(String email, String password) {
-    return _client.auth.signUp(email: email.trim(), password: password);
+  Future<AuthResponse> register(
+    String email,
+    String password, {
+    String name = '',
+    String role = 'seeker',
+  }) {
+    return _client.auth.signUp(
+      email: email.trim(),
+      password: password,
+      data: {'name': name, 'role': role},
+    );
   }
 
   Future<AuthResponse> login(String email, String password) {
