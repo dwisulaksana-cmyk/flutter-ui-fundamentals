@@ -1,10 +1,13 @@
 // Nama: Made Dwi Sulaksana
 // NIM: 2415051047
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_keys.dart';
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/role_guard.dart';
 import 'kos_list_page.dart';
@@ -24,6 +27,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _profileFuture = ProfileService().getMyProfile();
+    unawaited(NotificationService.instance.requestPermission());
   }
 
   void _retryProfileLoad() {
