@@ -1,151 +1,120 @@
 // Nama: Made Dwi Sulaksana
-// NIM : 2415051047
+// NIM: 2415051047
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:flutter_ui_fundamentals/app_keys.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
-import 'package:flutter_ui_fundamentals/models/course.dart';
-import 'package:flutter_ui_fundamentals/providers/course_provider.dart';
-import 'package:flutter_ui_fundamentals/repositories/course_repository.dart';
-import 'package:flutter_ui_fundamentals/services/course_data_source.dart';
+import 'package:flutter_ui_fundamentals/pages/login_page.dart';
+import 'package:flutter_ui_fundamentals/pages/kos_list_page.dart';
+import 'package:flutter_ui_fundamentals/pages/register_page.dart';
+import 'package:flutter_ui_fundamentals/widgets/role_guard.dart';
 
 void main() {
-  test('CourseProvider completes CRUD and removes deleted favorites', () async {
-    final provider = CourseProvider(
-      CourseRepository(
-        _TestCourseDataSource([
-          const Course(
-            id: 1,
-            code: 'PTI101',
-            title: 'Pemrograman Mobile',
-            credits: 3,
-            status: 'active',
-          ),
-        ]),
-      ),
-    );
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/shared_preferences'),
+          (methodCall) async {
+            if (methodCall.method == 'getAll') return <String, Object>{};
+            return null;
+          },
+        );
 
-    await provider.loadCourses();
-    expect(provider.courses, hasLength(1));
-
-    final created = Course(
-      code: 'PTI102',
-      title: 'Struktur Data',
-      credits: 3,
-      status: 'planned',
+    await Supabase.initialize(
+      url: 'https://test.supabase.co',
+      anonKey: 'test-anon-key',
     );
-    expect(await provider.createCourse(created), isTrue);
-
-    final savedCourse = provider.courses.singleWhere(
-      (course) => course.code == created.code,
-    );
-    final updatedCourse = Course(
-      id: savedCourse.id,
-      code: savedCourse.code,
-      title: 'Struktur Data Lanjut',
-      credits: 4,
-      status: 'active',
-    );
-    expect(await provider.updateCourse(savedCourse.id!, updatedCourse), isTrue);
-    expect(provider.courses.last.title, 'Struktur Data Lanjut');
-
-    provider.toggleFavorite(updatedCourse.code);
-    expect(provider.isFavorite(updatedCourse.code), isTrue);
-    expect(
-      await provider.deleteCourse(savedCourse.id!, updatedCourse.code),
-      isTrue,
-    );
-    expect(
-      provider.courses.any((course) => course.id == savedCourse.id),
-      isFalse,
-    );
-    expect(provider.isFavorite(updatedCourse.code), isFalse);
-    expect(provider.isSaving, isFalse);
   });
 
-  testWidgets('identity and favorites remain visible after refresh', (
+  testWidgets('KosFinder opens at login and links to registration', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const KosFinderApp());
 
-    final dataSource = _TestCourseDataSource([
-      const Course(
-        id: 1,
-        code: 'PTI101',
-        title: 'Pemrograman Mobile',
-        credits: 3,
-        status: 'active',
-      ),
-    ]);
-    final provider = CourseProvider(CourseRepository(dataSource));
+    expect(navigatorKey.currentState, isNotNull);
+    expect(messengerKey.currentState, isNotNull);
+    expect(find.text('Login KosFinder'), findsOneWidget);
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
 
-    await provider.loadCourses();
-    provider.toggleFavorite('PTI101');
-    await provider.loadCourses();
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email wajib diisi'), findsOneWidget);
+    expect(find.text('Password wajib diisi'), findsOneWidget);
 
-    await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: provider,
-        child: const CourseExplorerApp(),
-      ),
-    );
+    await tester.tap(find.text('Belum punya akun? Register'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Made Dwi Sulaksana'), findsOneWidget);
-    expect(find.text('NIM: 2415051047'), findsOneWidget);
-    expect(find.text('Total Course Favorit'), findsOneWidget);
-    expect(provider.favoriteCount, 1);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(RegisterPage), findsOneWidget);
+    expect(find.text('Register KosFinder'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(4));
 
-    await tester.tap(find.text('Courses'));
+    await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
-    expect(find.text('Pemrograman Mobile'), findsOneWidget);
+    expect(find.text('Nama wajib diisi'), findsOneWidget);
+    expect(find.text('Email wajib diisi'), findsOneWidget);
+    expect(find.text('Password wajib diisi'), findsOneWidget);
+    expect(find.text('Konfirmasi password wajib diisi'), findsOneWidget);
 
-    await tester.tap(find.text('Favorites'));
+    await tester.enterText(find.byType(TextFormField).at(0), 'Made Dwi');
+    await tester.enterText(find.byType(TextFormField).at(1), 'invalid-email');
+    await tester.enterText(find.byType(TextFormField).at(2), '12345');
+    await tester.enterText(find.byType(TextFormField).at(3), 'not-matching');
+    await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
-    expect(find.text('Pemrograman Mobile'), findsOneWidget);
-
-    tester.view.physicalSize = const Size(1600, 1200);
-    await tester.pumpAndSettle();
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.text('Email harus mengandung @'), findsOneWidget);
+    expect(find.text('Password minimal 6 karakter'), findsOneWidget);
+    expect(find.text('Konfirmasi password tidak sama'), findsOneWidget);
   });
-}
 
-class _TestCourseDataSource implements CourseDataSource {
-  _TestCourseDataSource(this._courses);
-
-  final List<Course> _courses;
-
-  @override
-  Future<List<Course>> getCourses() async => List.of(_courses);
-
-  @override
-  Future<Course> createCourse(Course course) async {
-    final createdCourse = Course(
-      id: (_courses.length + 1),
-      code: course.code,
-      title: course.title,
-      credits: course.credits,
-      status: course.status,
+  testWidgets('RoleGuard only shows content for an allowed role', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Column(
+          children: [
+            RoleGuard(
+              role: 'seeker',
+              allowed: ['owner', 'admin'],
+              child: Text('Owner tools'),
+            ),
+            RoleGuard(
+              role: 'admin',
+              allowed: ['admin'],
+              child: Text('Admin tools'),
+            ),
+          ],
+        ),
+      ),
     );
-    _courses.add(createdCourse);
-    return createdCourse;
-  }
 
-  @override
-  Future<void> updateCourse(int id, Course course) async {
-    final index = _courses.indexWhere((current) => current.id == id);
-    if (index == -1) throw StateError('Course id $id tidak ditemukan');
-    _courses[index] = course;
-  }
+    expect(find.text('Owner tools'), findsNothing);
+    expect(find.text('Admin tools'), findsOneWidget);
+  });
 
-  @override
-  Future<void> deleteCourse(int id) async {
-    _courses.removeWhere((course) => course.id == id);
-  }
+  testWidgets('Kos dialog releases its controllers after saving', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: KosListPage(role: 'owner')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Tambah Kos'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Kos Test');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Alamat Test');
+    await tester.enterText(find.byType(TextFormField).at(2), '1000000');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 }
