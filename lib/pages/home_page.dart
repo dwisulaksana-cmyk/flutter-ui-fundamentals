@@ -27,7 +27,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _profileFuture = ProfileService().getMyProfile();
-    unawaited(NotificationService.instance.requestPermission());
+    unawaited(NotificationService.instance.init());
   }
 
   void _retryProfileLoad() {
