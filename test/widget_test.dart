@@ -10,6 +10,7 @@ import 'package:flutter_ui_fundamentals/app_keys.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
 import 'package:flutter_ui_fundamentals/pages/login_page.dart';
 import 'package:flutter_ui_fundamentals/pages/register_page.dart';
+import 'package:flutter_ui_fundamentals/widgets/role_guard.dart';
 
 void main() {
   setUpAll(() async {
@@ -68,5 +69,31 @@ void main() {
     expect(find.text('Email harus mengandung @'), findsOneWidget);
     expect(find.text('Password minimal 6 karakter'), findsOneWidget);
     expect(find.text('Konfirmasi password tidak sama'), findsOneWidget);
+  });
+
+  testWidgets('RoleGuard only shows content for an allowed role', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Column(
+          children: [
+            RoleGuard(
+              role: 'seeker',
+              allowed: ['owner', 'admin'],
+              child: Text('Owner tools'),
+            ),
+            RoleGuard(
+              role: 'admin',
+              allowed: ['admin'],
+              child: Text('Admin tools'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Owner tools'), findsNothing);
+    expect(find.text('Admin tools'), findsOneWidget);
   });
 }

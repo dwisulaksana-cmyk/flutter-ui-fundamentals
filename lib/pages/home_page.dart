@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../app_keys.dart';
 import '../services/auth_service.dart';
 import '../services/profile_service.dart';
+import '../widgets/role_guard.dart';
 import 'login_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -30,47 +31,56 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await AuthService.instance.logout();
+    } on Exception catch (error) {
+      if (!context.mounted) return;
+      messengerKey.currentState?.showSnackBar(
+        SnackBar(
+          content: Text('Logout gagal: $error'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
+  }
+
+  AppBar _buildAppBar(BuildContext context, String title) {
+    return AppBar(
+      title: Text(title),
+      actions: [
+        IconButton(
+          tooltip: 'Logout',
+          icon: const Icon(Icons.logout),
+          onPressed: () => _logout(context),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('KosFinder'),
-        actions: [
-          IconButton(
-            tooltip: 'Logout',
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              try {
-                await AuthService.instance.logout();
-              } on Exception catch (error) {
-                if (!context.mounted) return;
-                messengerKey.currentState?.showSnackBar(
-                  SnackBar(
-                    content: Text('Logout gagal: $error'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-                return;
-              }
+    return FutureBuilder<UserProfile?>(
+      future: _profileFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            appBar: _buildAppBar(context, 'KosFinder'),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
 
-              if (!context.mounted) return;
-              Navigator.of(context).pushAndRemoveUntil<void>(
-                MaterialPageRoute<void>(builder: (_) => const LoginPage()),
-                (route) => false,
-              );
-            },
-          ),
-        ],
-      ),
-      body: FutureBuilder<UserProfile?>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: _buildAppBar(context, 'KosFinder'),
+            body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -86,40 +96,57 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
-            );
-          }
-
-          final profile = snapshot.data;
-          if (profile == null) {
-            return const Center(child: Text('Profil pengguna tidak ditemukan.'));
-          }
-
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Card(
-                margin: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(title: const Text('Nama'), subtitle: Text(profile.name)),
-                    const Divider(height: 1),
-                    ListTile(
-                      title: const Text('Email'),
-                      subtitle: Text(profile.email),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
-                      title: const Text('Role'),
-                      subtitle: Text(profile.role),
-                    ),
-                  ],
-                ),
-              ),
             ),
           );
-        },
-      ),
+        }
+
+        final profile = snapshot.data;
+        if (profile == null) {
+          return Scaffold(
+            appBar: _buildAppBar(context, 'KosFinder'),
+            body: const Center(child: Text('Profil pengguna tidak ditemukan.')),
+          );
+        }
+
+        return Scaffold(
+          appBar: _buildAppBar(context, 'KosFinder (${profile.role})'),
+          body: ListView(
+            children: [
+              ListTile(
+                title: Text(profile.name.isEmpty ? profile.email : profile.name),
+                subtitle: Text('${profile.email} • ${profile.role}'),
+              ),
+              const Divider(),
+              const ListTile(title: Text('Daftar Kos')),
+              RoleGuard(
+                role: profile.role,
+                allowed: const ['owner', 'admin'],
+                child: const ListTile(title: Text('My Kos')),
+              ),
+              RoleGuard(
+                role: profile.role,
+                allowed: const ['admin'],
+                child: const ListTile(title: Text('Kelola Data (Admin)')),
+              ),
+            ],
+          ),
+          floatingActionButton: RoleGuard(
+            role: profile.role,
+            allowed: const ['owner', 'admin'],
+            child: FloatingActionButton.extended(
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Form Tambah Kos belum tersedia.'),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.add_home),
+              label: const Text('Tambah Kos'),
+            ),
+          ),
+        );
+      },
     );
   }
 }
